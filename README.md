@@ -1,8 +1,10 @@
 # Wikimedia::Commoner
 
-The Wikimedia Commons API does not provide everything that you need to display their images, e.g. the name of the copyright holder and the licence details. This gem scrapes the html to add to the aAPI results. It is not foolproof, but will work for most of the images.
+Provides all the metadata required to correctly attribute a Wikimedia Commons image when displayed on a web page.
 
-This gem is used by OpenPlaques.org so that an image can be legally displayed on a web page.
+The Wikimedia Commons API does not provide everything that you need to display their images, e.g. the name of the copyright holder and the licence details. This gem scrapes the html to add to the API results. It is not foolproof, but will work for most of the images.
+
+This gem is primarily used by OpenPlaques.org
 
 The idea is that users can copy and paste any Wikimedia filename to your system and you can get the details. It looks for anything with 'File:' in the url, so can cope with different formats coming from preview urls, etc.:
 * https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_-_01.jpg
@@ -43,11 +45,11 @@ wikimedia[:openplaques_id]
 
 wikimedia = Wikimedia::Commoner.details("https://commons.wikimedia.org/wiki/File:Lawrence_of_Arabia_Blue_Plaque,_Turnchapel.jpg")
 
-Wikimedia::Commoner.search 'badger'
+Wikimedia::Commoner.search "badger"
 
-Wikimedia::Commoner.images 'badger'
+Wikimedia::Commoner.images "badger"
 
-Wikimedia::Commoner.categorised_images 'Category:Badger Bus'
+Wikimedia::Commoner.categorised_images "Category:Badger Bus"
 ```
 
 You can try it with

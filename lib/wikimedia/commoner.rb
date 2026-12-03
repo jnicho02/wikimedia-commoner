@@ -30,7 +30,8 @@ module Wikimedia
 
     def categorised_images(category)
       # get a list of titles for the given term
-      response = json_get(category_uri(category))
+      uri = category_uri(category)
+      response = json_get(uri)
       images = response["query"]["categorymembers"]
       if images!=[ nil ]
         titles = images.flatten.map { |image| image["title"] }
@@ -49,7 +50,8 @@ module Wikimedia
       return nil unless m
 
       title = m[0]
-      response = json_get(info_uri(title))
+      uri = info_uri(title)
+      response = json_get(uri)
       return {} unless response
 
       pages = response["query"]["pages"].map { |page_id, page| page }
@@ -76,7 +78,12 @@ module Wikimedia
       if licence == "Public domain" && licence_url == nil
         licence_url = "https://creativecommons.org/publicdomain/mark/1.0"
       end
-      party = HTTParty.get(descriptionurl, verify: false)
+      config = {
+        headers: { "User-Agent": "WikimediaCommoner/#{Wikimedia::Commoner::VERSION} (https://github.com/jnicho02/wikimedia-commoner/; jez.nicholson+commoner@gmail.com) wikimedia-commoner/#{Wikimedia::Commoner::VERSION}" },
+        verify: false
+        # , debug_output: STDOUT
+      }
+      party = HTTParty.get(descriptionurl, config)
       doc = Nokogiri::HTML(party.to_s)
       an = doc.xpath('//span[@id="creator"]')
       author = an.empty? ? "" : an[0].content
@@ -131,7 +138,8 @@ module Wikimedia
 
     def images(term)
       # get a list of titles for the given term
-      response = json_get(query_uri(term))
+      uri = query_uri(term)
+      response = json_get(uri)
       images = response["query"]["pages"].map { |page_id, page| page["images"] }
       if images != [ nil ]
         titles = images.flatten.map { |image| image["title"] }
@@ -143,22 +151,24 @@ module Wikimedia
 
     def pages(category)
       # get a list of titles for the given term
-      response = json_get(category_uri(category))
+      uri = category_uri(category)
+      response = json_get(uri)
       pages = response["query"]["categorymembers"]
       if pages!=[ nil ]
         titles = pages.flatten.map { |page| page["title"] }
-        titles.map { |title|
+        titles.map do |title|
           if title.start_with?("Category:")
             pages(title)
           else
             details(title)
           end
-        }
+        end
       end
     end
 
     def search(query)
-      json_get(search_uri(query))[1]
+      uri = search_uri(query)
+      json_get(uri)[1]
     end
 
     private
@@ -176,7 +186,13 @@ module Wikimedia
       end
 
       def json_get(uri)
-        response = HTTParty.get(uri, verify: false)
+        # https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+        config = {
+          headers: { "User-Agent": "WikimediaCommoner/#{Wikimedia::Commoner::VERSION} (https://github.com/jnicho02/wikimedia-commoner/; jez.nicholson+commoner@gmail.com) wikimedia-commoner/#{Wikimedia::Commoner::VERSION}" },
+          verify: false
+          # , debug_output: STDOUT
+        }
+        response = HTTParty.get(uri, config)
         if response.code == 200
           JSON.parse(response.body)
         else
